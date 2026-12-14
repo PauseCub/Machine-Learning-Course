@@ -29,7 +29,7 @@ flowchart TD
     D --> E["จัดกลุ่มด้วย K-Means"]
     E --> F["ประเมิน: Silhouette, DBI, ARI, NMI, Purity"]
     F --> G["ลดมิติ PCA และวาดกราฟ"]
-    G --> H["บันทึก results/*.csv และ figures/*.png"]
+    G --> H["บันทึก results/*.csv และ Photos/*.png"]
 ```
 
 ## โครงสร้างโปรเจกต์
@@ -41,7 +41,7 @@ eeg-clustering/
 ├── results/
 │   ├── evaluation.csv          # ผลประเมินของโมเดลหลัก (standard, k = 3)
 │   └── tuning_scaler_k.csv     # ผลทดสอบ scaler x k ทั้งหมด
-├── figures/                    # กราฟทั้งหมด (.png)
+├── Photos/                    # กราฟทั้งหมด (.png)
 ├── requirements.txt
 └── README.md
 ```
@@ -56,13 +56,13 @@ eeg-clustering/
 
 ค่า Purity ที่ได้เท่ากับการเดาแบบเลือกกลุ่มส่วนใหญ่ (0.35) และ ARI/NMI ใกล้ศูนย์ แปลว่ากลุ่มที่ได้ไม่สัมพันธ์กับระดับความเครียด
 
-![PCA: label จริง เทียบกับผล K-Means](figures/1_cluster_pca_k3.png)
+![PCA: label จริง เทียบกับผล K-Means](Photos/1_cluster_pca_k3.png)
 
 **PCA: label จริง เทียบกับ K-Means (k = 3)** จุดของแต่ละระดับความเครียดปะปนกันทั้งหมด ไม่มีกลุ่มที่แยกชัด
 
 ### การเลือกค่า k
 
-![Elbow และ Silhouette](figures/2_elbow_silhouette.png)
+![Elbow และ Silhouette](Photos/2_elbow_silhouette.png)
 
 เส้น Elbow ลดลงต่อเนื่องโดยไม่มีจุดหักศอกชัดเจน ส่วน Silhouette สูงสุดที่ k = 5 แต่ยังอยู่เพียง 0.193 ซึ่งต่ำ แสดงว่าข้อมูลไม่มีโครงสร้างกลุ่มที่ชัดเจน
 
@@ -75,7 +75,7 @@ eeg-clustering/
 | `scaler` | standard, minmax, robust | Silhouette ต่างกันเล็กน้อย (0.18–0.20) ส่วน ARI อยู่ใกล้ศูนย์ทุกแบบ |
 | `n_clusters` | 2, 3, 4, 5, 6 | Purity เพิ่มขึ้นตาม k เพียงเพราะจำนวนกลุ่มมากขึ้น ไม่ใช่เพราะแยกได้ดีขึ้น |
 
-![ผลของ scaler และ k](figures/3_tuning_scaler_k.png)
+![ผลของ scaler และ k](Photos/3_tuning_scaler_k.png)
 
 **ข้อสรุป:** การปรับ scaler และค่า k ไม่ทำให้กลุ่มสอดคล้องกับป้ายกำกับมากขึ้น ปัญหาน่าจะอยู่ที่ตัวข้อมูลและคุณลักษณะ ไม่ใช่ตัวพารามิเตอร์
 
