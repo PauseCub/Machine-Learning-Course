@@ -33,35 +33,6 @@ ML-03-Classification/
 └── requirements.txt    # ไลบรารีที่ใช้
 ```
 
-## กราฟสำรวจข้อมูล (EDA)
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="result_plot/02_usage_by_hour.png" width="100%" /><br/>
-      <b>การใช้ไฟเฉลี่ยตามชั่วโมงของวัน</b><br/>
-      ช่วงเช้าและช่วงค่ำมีการใช้ไฟสูงกว่าช่วงกลางคืนชัดเจน
-    </td>
-    <td align="center" width="50%">
-      <img src="result_plot/02_power_histogram.png" width="100%" /><br/>
-      <b>การกระจายกำลังไฟและเส้นแบ่งระดับ</b><br/>
-      ใช้ควอนไทล์ 33% และ 67% จากชุด train เพื่อแบ่ง Low / Medium / High
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="result_plot/02_features_by_level.png" width="100%" /><br/>
-      <b>คุณลักษณะแยกตามระดับการใช้ไฟ</b><br/>
-      มิเตอร์ย่อย <code>Sub_metering_3</code> แยกกลุ่มการใช้ไฟได้ชัดที่สุด
-    </td>
-    <td align="center" width="50%">
-      <img src="result_plot/02_correlation.png" width="100%" /><br/>
-      <b>ความสัมพันธ์ระหว่างคอลัมน์</b><br/>
-      ตัด <code>Global_intensity</code> ออกเพราะสัมพันธ์กับคำตอบ 0.999
-    </td>
-  </tr>
-</table>
-
 ## ผลลัพธ์บนชุดทดสอบ
 
 | โมเดล | Accuracy | Precision | Recall | F1 (macro) |
@@ -71,7 +42,7 @@ ML-03-Classification/
 | KNN (k=5) | 0.724 | 0.724 | 0.725 | 0.718 |
 | Logistic Regression | 0.734 | 0.736 | 0.735 | 0.723 |
 
-**สรุป:** Decision Tree ที่จำกัดความลึก 8 ชั้นได้ความแม่นยำ **75.2%** สูงกว่าต้นไม้ไม่จำกัดความลึก (66.9%) และลดขนาดจาก 6,487 ใบเหลือ 165 ใบ เมื่อแบ่งตามเวลา (80% แรกสอน / 20% หลังทดสอบ) ได้ Accuracy 73.0%
+**สรุป:** Decision Tree ที่จำกัดความลึก 8 ชั้นได้ความแม่นยำ **75.2%** สูงกว่าต้นไม้ไม่จำกัดความลึก (66.9%) และลดขนาดจาก 6,487 ใบเหลือ 165 ใบ เมื่อแบ่งตามเวลา (80% แรกสอน / 20% หลังทดสอบ) ได้ Accuracy 73.0% *(กราฟ EDA เพิ่มเติมดูได้ใน `result_plot/`)*
 
 <table>
   <tr>
@@ -88,28 +59,8 @@ ML-03-Classification/
   </tr>
 </table>
 
-## การปรับค่า Decision Tree และจุดเด่นของงานนี้
-
-<p align="center">
-  <img src="result_plot/05_depth_curve.png" width="75%" /><br/>
-  <b>Train vs Cross-validation Accuracy ตามความลึกของต้นไม้</b>
-</p>
+## การปรับค่า Decision Tree
 
 | การตั้งค่า | รายละเอียด | ผลต่อโมเดล |
 |---|---|---|
-| `max_depth` | ทดลอง 1–20 ชั้น ด้วย 5-fold CV | ลึกเกินไปจะ overfit (train 100% แต่ test เหลือ 66.9%) ที่ **8 ชั้น** สมดุลที่สุด (75.2%) |
-| `train_test_split` | แบ่งก่อนหาจุดตัด 33% / 67% | ป้องกันข้อมูลชุดทดสอบรั่วไหล (data leakage) |
-| `StandardScaler` | ใส่ใน `Pipeline` เฉพาะ KNN และ Logistic Regression | กันคอลัมน์สเกลใหญ่ (`Voltage` ~240) กลบมิเตอร์ย่อย |
-| คุณลักษณะ | ใช้ 5 ตัว ไม่ใส่เวลา | วัดความสามารถในการทำนายจากพฤติกรรมมิเตอร์ไฟฟ้าจริง |
-
-## วิธีรัน
-
-1. ติดตั้งไลบรารี
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. วางไฟล์ `household_power_consumption.txt` ไว้ในโฟลเดอร์ `data_/`
-3. รันทั้งโปรเจกต์
-   ```bash
-   python run_proj.py
-   ```
+| `max_depth` | ทดลอง 1–20 ชั้น ด้วย 5-fold CV | ลึกเกินไปจะ over
