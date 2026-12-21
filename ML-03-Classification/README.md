@@ -1,20 +1,23 @@
 # ML-03: การจำแนกระดับการใช้ไฟฟ้าของบ้านด้วย Decision Tree
 
-สอนคอมพิวเตอร์ให้ทำนายว่าชั่วโมงหนึ่งบ้านใช้ไฟ **ต่ำ / กลาง / สูง** โดยดูจากมิเตอร์ย่อยและแรงดันไฟ (ไม่ใช้เวลาเป็นคุณลักษณะ) เปรียบเทียบ Decision Tree, KNN และ Logistic Regression แล้วปรับความลึกของ Decision Tree
+สอนคอมพิวเตอร์ให้ทำนายว่าชั่วโมงหนึ่งบ้านใช้ไฟ **Low / Medium / High** โดยดูจากมิเตอร์ย่อย กำลังไฟรีแอกทีฟ และแรงดันไฟ (ไม่ใช้เวลาเป็นคุณลักษณะ) เปรียบเทียบ **Decision Tree**, **KNN** และ **Logistic Regression** ด้วย 5-fold Cross-validation แล้วปรับความลึก (`max_depth`) ของ Decision Tree
 
-**งานทั้งหมดอยู่ใน Notebook เดียว: `ML03_Power_Classification.ipynb`** เปิดบน GitHub ได้เลย จะเห็นคำอธิบาย โค้ด ผลลัพธ์ และกราฟครบทุกขั้นตอน
+## โครงสร้างไฟล์
 
-## สิ่งที่ทำ
-
-```mermaid
-flowchart LR
-    A["ศึกษาหลักการ"] --> B["โหลดข้อมูลและลบค่าว่าง"]
-    B --> C["เฉลี่ยรายชั่วโมง"]
-    C --> D["แบ่ง train / test"]
-    D --> E["สร้างป้ายกำกับ 3 ระดับ"]
-    E --> F["เปรียบเทียบ 3 โมเดล (CV)"]
-    F --> G["ปรับความลึกต้นไม้"]
-    G --> H["ทดสอบและวิเคราะห์"]
+```text
+ML-03-Classification/
+├── load_data.py        # ขั้นตอนที่ 1: โหลดข้อมูลดิบ ตรวจค่าว่าง และสร้างโฟลเดอร์ผลลัพธ์
+├── preprocess.py       # ขั้นตอนที่ 2: ลบค่าว่าง เฉลี่ยรายชั่วโมง แบ่ง train/test สร้างป้ายกำกับ
+├── plot_data.py        # ขั้นตอนที่ 3: วาดกราฟสำรวจข้อมูลก่อนสอนโมเดล
+├── decision_tree.py    # ขั้นตอนที่ 4: เปรียบเทียบ Decision Tree, KNN, Logistic Regression (CV)
+├── fine_tune.py        # ขั้นตอนที่ 5: ปรับ max_depth (1-20) และบันทึกโมเดลที่ดีที่สุด
+├── dt_test.py          # ขั้นตอนที่ 6: ทดสอบบนชุดทดสอบครั้งเดียว และตรวจเพิ่มเรื่องเวลา
+├── run_proj.py         # รันทั้งโปรเจกต์ตามลำดับในคำสั่งเดียว
+├── requirements.txt    # ไลบรารีที่ใช้
+├── data_/              # วางไฟล์ household_power_consumption.txt ที่นี่ (ไม่ขึ้น GitHub)
+├── result_csv/         # ตารางผลลัพธ์ .csv ที่สร้างหลังรัน
+├── result_plot/        # กราฟ .png ที่สร้างหลังรัน
+└── model/              # โมเดลที่บันทึกไว้ (.pkl)
 ```
 
 ## ข้อมูลและการตั้งค่า
@@ -25,12 +28,12 @@ flowchart LR
 | ข้อมูลดิบ | 2,075,259 แถว บ้านหนึ่งหลัง วัดทุก 1 นาที (ธ.ค. 2006 – พ.ย. 2010) |
 | ค่าที่ขาด | 25,979 แถว (1.25%) ลบออก |
 | เฉลี่ยรายชั่วโมง | 34,168 แถว |
-| ป้ายกำกับ | แบ่ง `Global_active_power` เป็น 3 ส่วนเท่ากัน: Low ≤ 0.406 kW, Medium ≤ 1.386 kW, High สูงกว่านั้น (เกณฑ์หาจากชุดสอน) |
+| ป้ายกำกับ | แบ่ง `Global_active_power` เป็น 3 ส่วนเท่ากันจากชุด train: Low ≤ 0.406 kW, Medium ≤ 1.386 kW, High สูงกว่านั้น |
 | คุณลักษณะ | `Global_reactive_power`, `Voltage`, `Sub_metering_1`, `2`, `3` |
-| ที่ไม่ใช้ | `Global_active_power` (ต้นทางของป้ายกำกับ) และ `Global_intensity` (สัมพันธ์ 0.999 จะเฉลยคำตอบ) |
-| แบ่งข้อมูล | สอน 80% (27,334) / ทดสอบ 20% (6,834) แบบสุ่ม |
+| ที่ไม่ใช้ | `Global_active_power` (ต้นทางเฉลย) และ `Global_intensity` (สัมพันธ์ 0.999 กัน data leakage) |
+| แบ่งข้อมูล | train 80% (27,334) / test 20% (6,834) แบบสุ่ม |
 
-## ผลลัพธ์ (ชุดทดสอบ)
+## ผลลัพธ์บนชุดทดสอบ (จากรอบรันล่าสุด)
 
 | โมเดล | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
@@ -39,36 +42,14 @@ flowchart LR
 | KNN (k=5) | 0.724 | 0.724 | 0.725 | 0.718 |
 | Logistic Regression | 0.734 | 0.736 | 0.735 | 0.723 |
 
-![Accuracy กับความลึกของต้นไม้](images/3_depth_curve.png)
+## วิธีรัน
 
-ต้นไม้ที่ไม่จำกัดความลึกจำชุดสอนได้ 100% แต่ทำนายข้อมูลใหม่ได้แค่ 67% (overfit) พอจำกัดความลึก 8 ชั้น ผลดีขึ้นและต้นไม้เล็กลงมาก (165 ใบ จากเดิม 6,487 ใบ)
-
-![Confusion matrix](images/4_confusion_matrix.png)
-
-ระดับ Low กับ High แยกได้ดี สลับกันแค่ 113 จาก 6,834 ตัวอย่าง ส่วน Medium แยกยากที่สุด (Recall 0.486)
-
-![ความสำคัญของคุณลักษณะ](images/5_feature_importance.png)
-
-Sub_metering_3 (เครื่องทำน้ำอุ่นและแอร์) สำคัญที่สุด (0.695)
-
-## สรุป
-
-Decision Tree ลึก 8 ชั้นจำแนกระดับการใช้ไฟได้ถูก 75.2% โดยไม่ใช้เวลาเป็นคุณลักษณะ เมื่อแบ่งตามเวลา (สอนช่วงแรก ทดสอบช่วงหลัง) ได้ 73.0% ข้อจำกัดคือข้อมูลมาจากบ้านเพียงหลังเดียว และปรับค่าเฉพาะความลึก แนวทางต่อไปคือลอง Random Forest หรือเพิ่มคุณลักษณะจากชั่วโมงก่อนหน้า
-
-## วิธีรัน (Windows)
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\jupyter notebook ML03_Power_Classification.ipynb
-```
-
-ดาวน์โหลดข้อมูลจาก UCI แล้ววางไฟล์ไว้ที่ `data/household_power_consumption.txt` (ไฟล์ 127 MB ไม่อยู่ใน repository เพราะใหญ่กว่าขีดจำกัด 100 MB ของ GitHub) จากนั้นกด Run All
-
-## อ้างอิง
-
-[1] Hebrail, G., & Berard, A. (2012). Individual household electric power consumption. UCI Machine Learning Repository.
-
-[2] Breiman, L., Friedman, J. H., Olshen, R. A., & Stone, C. J. (1984). *Classification and Regression Trees*. Wadsworth.
-
-[3] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research, 12*, 2825–2830.
+1. ติดตั้งไลบรารี
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. วางไฟล์ `household_power_consumption.txt` ไว้ในโฟลเดอร์ `data_/`
+3. รันทั้งโปรเจกต์
+   ```bash
+   python run_proj.py
+   ```
