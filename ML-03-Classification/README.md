@@ -42,7 +42,7 @@ ML-03-Classification/
 | KNN (k=5) | 0.724 | 0.724 | 0.725 | 0.718 |
 | Logistic Regression | 0.734 | 0.736 | 0.735 | 0.723 |
 
-**สรุป:** Decision Tree ที่จำกัดความลึก 8 ชั้นได้ความแม่นยำ **75.2%** สูงกว่าต้นไม้ไม่จำกัดความลึก (66.9%) และลดขนาดจาก 6,487 ใบเหลือ 165 ใบ เมื่อแบ่งตามเวลา (80% แรกสอน / 20% หลังทดสอบ) ได้ Accuracy 73.0% *(กราฟ EDA เพิ่มเติมดูได้ใน `result_plot/`)*
+**สรุป:** Decision Tree ที่จำกัดความลึก 8 ชั้นได้ความแม่นยำ **75.2%** สูงกว่าต้นไม้ไม่จำกัดความลึก (66.9%) และลดขนาดจาก 6,487 ใบเหลือ 165 ใบ เมื่อแบ่งตามเวลา (80% แรกสอน / 20% หลังทดสอบ) ได้ Accuracy 73.0%
 
 <table>
   <tr>
@@ -59,8 +59,50 @@ ML-03-Classification/
   </tr>
 </table>
 
-## การปรับค่า Decision Tree
+## การปรับค่า Decision Tree (Fine-Tuning)
 
-| การตั้งค่า | รายละเอียด | ผลต่อโมเดล |
+| พารามิเตอร์ / การตั้งค่า | ค่าที่ทดลอง | ผลต่อโมเดล |
 |---|---|---|
-| `max_depth` | ทดลอง 1–20 ชั้น ด้วย 5-fold CV | ลึกเกินไปจะ over
+| `max_depth` | 1–20 ชั้น (5-fold CV) | ลึกเกินไปจะ overfit (train 100% แต่ test เหลือ 66.9%) ที่ **8 ชั้น** สมดุลที่สุด (75.2%) |
+| `train_test_split` | แบ่งก่อนหาจุดตัด 33% / 67% | ป้องกันข้อมูลชุดทดสอบรั่วไหล (data leakage) |
+| `StandardScaler` | ใช้ใน `Pipeline` เฉพาะ KNN และ Logistic Regression | กันคอลัมน์สเกลใหญ่ (`Voltage` ~240) กลบมิเตอร์ย่อย |
+| คุณลักษณะ | 5 ตัว (ไม่ใส่เวลา) | วัดการทำนายจากพฤติกรรมมิเตอร์ไฟฟ้าจริงเท่านั้น |
+
+**พารามิเตอร์ที่ดีที่สุด:** `max_depth=8` (ต้นไม้ 165 ใบ ลดลงจาก 6,487 ใบ)
+
+**ข้อสรุป:** การจำกัดความลึกของต้นไม้เป็นส่วนที่สำคัญที่สุด ช่วยลด overfitting ทำให้ความแม่นยำบนชุดทดสอบสูงกว่าต้นไม้ไม่จำกัดความลึก และชนะทั้ง KNN และ Logistic Regression
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="result_plot/05_depth_curve.png" width="100%" /><br/>
+      <b>Accuracy vs max_depth</b><br/>
+      คะแนนชุดตรวจสอบสูงสุดที่ความลึก 8 ชั้น หลังจากนั้นเริ่ม overfit
+    </td>
+    <td align="center" width="50%">
+      <img src="result_plot/06_compare_models.png" width="100%" /><br/>
+      <b>เปรียบเทียบทุกโมเดล (ชุดทดสอบ)</b><br/>
+      Decision Tree (tuned) ทำได้ดีที่สุดในทุกตัวชี้วัด
+    </td>
+  </tr>
+</table>
+
+## Tech Stack
+
+[https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white]
+[https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white]
+[https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white]
+[https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white]
+[https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge]
+
+## วิธีรัน
+
+1. ติดตั้งไลบรารี
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. วางไฟล์ `household_power_consumption.txt` ไว้ในโฟลเดอร์ `data_/`
+3. รันทั้งโปรเจกต์
+   ```bash
+   python run_proj.py
+   ```
